@@ -6,6 +6,7 @@
 export const MOCK_USERS = [
   {
     user_id: "user-1",
+    email: "john@example.com",
     handle: "johndoe",
     display_name: "John Doe",
     avatar_url: "https://i.pravatar.cc/150?img=12",
@@ -22,6 +23,7 @@ export const MOCK_USERS = [
   },
   {
     user_id: "user-2",
+    email: "sarah@example.com",
     handle: "sarahjones",
     display_name: "Sarah Jones",
     avatar_url: "https://i.pravatar.cc/150?img=5",
@@ -32,6 +34,7 @@ export const MOCK_USERS = [
   },
   {
     user_id: "user-3",
+    email: "mike@example.com",
     handle: "mikewilson",
     display_name: "Mike Wilson",
     avatar_url: "https://i.pravatar.cc/150?img=8",

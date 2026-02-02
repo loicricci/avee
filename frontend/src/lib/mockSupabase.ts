@@ -5,26 +5,77 @@
 
 import { mockAuth } from "./mockApi";
 
+// Store auth state callbacks
+let authStateCallbacks: Array<(event: string, session: any) => void> = [];
+
 export const supabase = {
   auth: {
     signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
       const result = await mockAuth.signIn(email, password);
+      
+      // Trigger auth state change callbacks
+      const session = {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        user: result.user,
+      };
+      
+      authStateCallbacks.forEach(callback => {
+        try {
+          callback("SIGNED_IN", session);
+        } catch (e) {
+          console.error("Auth state callback error:", e);
+        }
+      });
+      
       return {
-        data: result,
+        data: {
+          user: result.user,
+          session: session,
+        },
         error: null,
       };
     },
 
     signUp: async ({ email, password }: { email: string; password: string }) => {
       const result = await mockAuth.signUp(email, password);
+      
+      // Trigger auth state change callbacks
+      const session = {
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token,
+        user: result.user,
+      };
+      
+      authStateCallbacks.forEach(callback => {
+        try {
+          callback("SIGNED_IN", session);
+        } catch (e) {
+          console.error("Auth state callback error:", e);
+        }
+      });
+      
       return {
-        data: result,
+        data: {
+          user: result.user,
+          session: session,
+        },
         error: null,
       };
     },
 
     signOut: async () => {
       await mockAuth.signOut();
+      
+      // Trigger auth state change callbacks
+      authStateCallbacks.forEach(callback => {
+        try {
+          callback("SIGNED_OUT", null);
+        } catch (e) {
+          console.error("Auth state callback error:", e);
+        }
+      });
+      
       return {
         error: null,
       };
@@ -39,16 +90,23 @@ export const supabase = {
     },
 
     onAuthStateChange: (callback: any) => {
-      // Immediately call with current session
-      mockAuth.getSession().then((session) => {
-        callback("SIGNED_IN", session.data.session);
+      // Register the callback
+      authStateCallbacks.push(callback);
+      
+      // Immediately call with current session if exists
+      mockAuth.getSession().then((sessionData) => {
+        if (sessionData.data.session) {
+          callback("SIGNED_IN", sessionData.data.session);
+        }
       });
 
       // Return unsubscribe function
       return {
         data: {
           subscription: {
-            unsubscribe: () => {},
+            unsubscribe: () => {
+              authStateCallbacks = authStateCallbacks.filter(cb => cb !== callback);
+            },
           },
         },
       };
