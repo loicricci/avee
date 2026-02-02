@@ -13,11 +13,17 @@ export const supabase = {
     signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
       const result = await mockAuth.signIn(email, password);
       
+      // Create user object with id field (Supabase format)
+      const user = {
+        ...result.user,
+        id: result.user.user_id, // Map user_id to id for Supabase compatibility
+      };
+      
       // Trigger auth state change callbacks
       const session = {
         access_token: result.session.access_token,
         refresh_token: result.session.refresh_token,
-        user: result.user,
+        user: user,
       };
       
       authStateCallbacks.forEach(callback => {
@@ -30,7 +36,7 @@ export const supabase = {
       
       return {
         data: {
-          user: result.user,
+          user: user,
           session: session,
         },
         error: null,
@@ -40,11 +46,17 @@ export const supabase = {
     signUp: async ({ email, password }: { email: string; password: string }) => {
       const result = await mockAuth.signUp(email, password);
       
+      // Create user object with id field (Supabase format)
+      const user = {
+        ...result.user,
+        id: result.user.user_id, // Map user_id to id for Supabase compatibility
+      };
+      
       // Trigger auth state change callbacks
       const session = {
         access_token: result.session.access_token,
         refresh_token: result.session.refresh_token,
-        user: result.user,
+        user: user,
       };
       
       authStateCallbacks.forEach(callback => {
@@ -57,7 +69,7 @@ export const supabase = {
       
       return {
         data: {
-          user: result.user,
+          user: user,
           session: session,
         },
         error: null,
@@ -82,11 +94,27 @@ export const supabase = {
     },
 
     getSession: async () => {
-      return await mockAuth.getSession();
+      const result = await mockAuth.getSession();
+      // Add id field to user in session
+      if (result.data.session?.user) {
+        result.data.session.user = {
+          ...result.data.session.user,
+          id: result.data.session.user.user_id,
+        };
+      }
+      return result;
     },
 
     getUser: async () => {
-      return await mockAuth.getUser();
+      const result = await mockAuth.getUser();
+      // Add id field to user
+      if (result.data.user) {
+        result.data.user = {
+          ...result.data.user,
+          id: result.data.user.user_id,
+        };
+      }
+      return result;
     },
 
     onAuthStateChange: (callback: any) => {
@@ -96,7 +124,15 @@ export const supabase = {
       // Immediately call with current session if exists
       mockAuth.getSession().then((sessionData) => {
         if (sessionData.data.session) {
-          callback("SIGNED_IN", sessionData.data.session);
+          // Add id field to user in session before calling callback
+          const session = {
+            ...sessionData.data.session,
+            user: {
+              ...sessionData.data.session.user,
+              id: sessionData.data.session.user.user_id,
+            },
+          };
+          callback("SIGNED_IN", session);
         }
       });
 
