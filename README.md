@@ -1,17 +1,16 @@
-# 🤖 Avee Set You Free
+# 🎭 Avee - Complete Mock Application
 
 <div align="center">
 
-**The future of social interaction is here**
+**AI Native Social Platform - Standalone Demo**
 
-*AI Native Social Platform • Content Creation • Automated Messaging • Creator Discovery*
+*Frontend-Only • No Backend Required • Perfect for Demos & Prototyping*
 
-[![Version](https://img.shields.io/badge/version-0.4.0-blue.svg)](./version.txt)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-blue)](https://github.com/pgvector/pgvector)
+[![Mock Mode](https://img.shields.io/badge/Mode-Mock%20Data-brightgreen)]()
+[![Zero Dependencies](https://img.shields.io/badge/Backend-Not%20Required-orange)]()
 
-[Quick Start](#-quick-start) • [Features](#-features) • [Deploy](./DEPLOYMENT_GUIDE.md) • [API Docs](#-api-reference)
+[Quick Start](#-quick-start) • [Features](#-features) • [Deploy](#-deployment)
 
 </div>
 
@@ -128,98 +127,61 @@
 ## 🏗️ Architecture
 
 ```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   Next.js 16    │────▶│   FastAPI       │────▶│   PostgreSQL    │
-│   Frontend      │     │   Backend       │     │   + pgvector    │
-│                 │     │                 │     │                 │
-│  • Tailwind CSS │     │  • RAG Engine   │     │  • Vector Search│
-│  • TypeScript   │     │  • Streaming    │     │  • RLS Policies │
-│  • Supabase Auth│     │  • Web Scraping │     │  • Migrations   │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-         │                       │                       │
-         │                       │                       │
-         └───────────────────────┼───────────────────────┘
-                                 │
-                        ┌────────▼────────┐
-                        │   OpenAI API    │
-                        │                 │
-                        │  • GPT-4o       │
-                        │  • Embeddings   │
-                        └─────────────────┘
+┌─────────────────────────────────────────┐
+│         Next.js 16 Frontend             │
+│                                         │
+│  • Tailwind CSS 4                       │
+│  • TypeScript                           │
+│  • React 19                             │
+│                                         │
+│  ┌────────────────────────────────┐    │
+│  │     Mock Layer (No Backend)    │    │
+│  │                                │    │
+│  │  • mockData.ts                 │    │
+│  │    - Users, Agents, Posts      │    │
+│  │    - Conversations, Messages   │    │
+│  │    - Notifications             │    │
+│  │                                │    │
+│  │  • mockApi.ts                  │    │
+│  │    - All API endpoints mocked  │    │
+│  │    - 300ms simulated delays    │    │
+│  │                                │    │
+│  │  • mockSupabase.ts             │    │
+│  │    - Authentication (any pass) │    │
+│  │    - Storage simulation        │    │
+│  └────────────────────────────────┘    │
+└─────────────────────────────────────────┘
 ```
 
 **Tech Stack:**
-- Frontend: Next.js 16, TypeScript, Tailwind CSS 4
-- Backend: FastAPI, SQLAlchemy, Supabase Auth
-- Database: PostgreSQL + pgvector extension
-- AI: OpenAI GPT-4o/4o-mini + text-embedding-3-small + DALL-E 3
-- Image Generation: DALL-E 3 with caching
-- Voice: OpenAI Whisper (STT) + TTS API
-- Web Research: DuckDuckGo / Google / SerpAPI
-- Social: Twitter API v2 (optional)
-- News: News API (optional, with fallback topics)
+- **Frontend:** Next.js 16, TypeScript, Tailwind CSS 4, React 19
+- **Mock System:** Complete static data simulation
+- **Images:** Unsplash (via URLs) + Pravatar (avatars)
+- **Authentication:** Mock Supabase (no real auth)
+- **Storage:** Simulated uploads (returns mock URLs)
+- **Backend:** ❌ Not required
+- **Database:** ❌ Not required  
+- **API Keys:** ❌ Not required
 
 ---
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.8+
-- Node.js 18+
-- PostgreSQL 12+ with pgvector
-- Supabase account
-- OpenAI API key
+- Node.js 18+ (that's it!)
+- ❌ No backend
+- ❌ No database
+- ❌ No API keys
+- ❌ No configuration
 
 ### 1. Clone & Setup
 
 ```bash
-git clone <your-repository-url>
-cd gabee-poc
+git clone https://github.com/loicricci/avee-poc.git
+cd avee-poc
 ```
 
-### 2. Backend Setup
-
-```bash
-cd backend
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Create .env file
-cat > .env << EOF
-DATABASE_URL=postgresql://user:password@localhost:5432/gabee
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-OPENAI_API_KEY=sk-your_openai_api_key
-EMBED_MODEL=text-embedding-3-small
-
-# Optional: Enhanced web research
-GOOGLE_SEARCH_API_KEY=your_google_api_key
-GOOGLE_SEARCH_ENGINE_ID=your_search_engine_id
-SERPAPI_KEY=your_serpapi_key
-
-# Optional: Twitter integration
-TWITTER_BEARER_TOKEN=your_twitter_bearer_token
-
-# Optional: News API for auto-posts
-NEWS_API_KEY=your_newsapi_key
-EOF
-
-# Initialize database
-python -c "from backend.db import engine, Base; from backend.models import *; Base.metadata.create_all(engine)"
-
-# Run migrations (for AI features)
-python -m backend.run_migration
-
-# Start server
-uvicorn backend.main:app --reload --port 8000
-```
-
-**Backend running at:** `http://localhost:8000` 
-**API docs at:** `http://localhost:8000/docs`
-
-### 3. Frontend Setup
+### 2. Install & Run
 
 ```bash
 cd frontend
@@ -227,28 +189,31 @@ cd frontend
 # Install dependencies
 npm install
 
-# Create .env.local
-cat > .env.local << EOF
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-NEXT_PUBLIC_API_BASE=http://localhost:8000
-EOF
-
-# Start dev server
+# Start the app
 npm run dev
 ```
 
-**Frontend running at:** `http://localhost:3000`
+**That's it!** 🎉
 
-### 4. Create Your First Agent
+**App running at:** `http://localhost:3000`
 
-1. Go to `http://localhost:3000` and sign up
-2. Create your profile with a handle
-3. Navigate to "My Agents" → "Create New Agent"
-4. Toggle ON "Automatic Web Research"
-5. Enter a topic (e.g., "Elon Musk", "Climate Change", "Python Programming")
-6. Wait 30-90 seconds for web research to complete
-7. Start chatting with your agent!
+### 3. Login & Explore
+
+1. Open `http://localhost:3000`
+2. Click **"Sign In"**
+3. Enter **ANY email and password** (mock auth accepts everything!)
+4. You're logged in as "John Doe" (@johndoe)
+5. Start exploring!
+
+### 4. What You Can Do
+
+- ✅ **Browse Feed** - See 4 beautiful posts
+- ✅ **View Agents** - Elton John, Einstein, etc.
+- ✅ **Create Agents** - Instant creation
+- ✅ **Chat with AI** - Get mock responses
+- ✅ **Like & Comment** - Full social features
+- ✅ **Generate Posts** - Simulated AI creation
+- ✅ **View Notifications** - 3 sample notifications
 
 ### 5. Twitter Integration (Optional)
 
@@ -688,134 +653,134 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
 
 ## 🚀 Deployment
 
-### Quick Deploy (30 minutes)
+### Deploy to Vercel (2 minutes)
 
-1. **Frontend to Vercel**
-   ```bash
-   cd frontend
-   vercel --prod
-   ```
+**Option 1: Vercel Dashboard**
+1. Go to [vercel.com](https://vercel.com)
+2. Import GitHub repo: `loicricci/avee-poc`
+3. Set root directory: `frontend`
+4. Click **Deploy**
+5. Done! 🎉
 
-2. **Backend to Railway**
-   - Connect GitHub repo
-   - Set environment variables
-   - Deploy automatically
-
-3. **Update CORS** in `backend/main.py` with your Vercel URL
-
-**Complete deployment guide:** [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)
-
-### Environment Variables
-
-**Backend (`backend/.env`):**
-```env
-DATABASE_URL=postgresql://...
-SUPABASE_URL=https://...
-SUPABASE_ANON_KEY=...
-SUPABASE_SERVICE_ROLE_KEY=...
-OPENAI_API_KEY=sk-...
-EMBED_MODEL=text-embedding-3-small
-
-# Optional: Enhanced web research
-GOOGLE_SEARCH_API_KEY=...
-GOOGLE_SEARCH_ENGINE_ID=...
-SERPAPI_KEY=...
-
-# Optional: Twitter integration
-TWITTER_BEARER_TOKEN=...
-
-# Optional: News API for auto-posts
-NEWS_API_KEY=...
-
-# Optional: Black Forest Labs FLUX.2 (Image Generation)
-# Get your key at: https://docs.bfl.ai/
-BFL_API_KEY=...
+**Option 2: Vercel CLI**
+```bash
+cd frontend
+npm i -g vercel
+vercel --prod
 ```
 
-**Frontend (`frontend/.env.local`):**
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-NEXT_PUBLIC_API_BASE=http://localhost:8000
+**That's it!** No backend setup, no environment variables, no API keys needed.
+
+### Deploy to Netlify
+
+```bash
+cd frontend
+npm run build
+
+# Deploy the .next folder
+netlify deploy --prod
+```
+
+### Deploy to Any Static Host
+
+The app is 100% static and can deploy anywhere:
+- Vercel
+- Netlify  
+- GitHub Pages
+- Cloudflare Pages
+- AWS S3 + CloudFront
+
+**Just build and deploy the frontend folder!**
+
+### Configuration
+
+**No environment variables needed!** 🎉
+
+The app works out of the box with mock data.
+
+**Optional:** To toggle mock mode (if you want to add a real backend later):
+
+**File:** `frontend/src/lib/mockConfig.ts`
+```typescript
+// Mock mode (default)
+export const USE_MOCK_DATA = true;
+
+// Real API mode (requires backend setup)
+export const USE_MOCK_DATA = false;
 ```
 
 ---
 
 ## 💰 Cost Estimate
 
-### Free Tier (Development/Testing)
-- **Vercel**: Free (100GB bandwidth/month)
-- **Railway**: $5/month credit
-- **Supabase**: Free (500MB database + 2GB storage)
-- **OpenAI**: Pay-as-you-go
-  - Chat: ~$0.01-0.10 per conversation (GPT-4o-mini)
-  - Images: $0.04-0.12 per image (DALL-E 3 / GPT-Image-1.5)
-  - Video: $0.20-0.50 per video (SORA 2 / SORA 2 Pro)
-  - Voice: $0.006/min (Whisper STT) + $0.015/1K chars (TTS)
-- **Black Forest Labs (FLUX.2)**: Pay-as-you-go
-  - FLUX.2 Pro: $0.03/megapixel
-  - FLUX.2 Max: $0.07/megapixel  
-  - FLUX.2 Klein: $0.014/image
-- **News API**: Free tier (100 requests/day)
+### Complete Mock Application
 
-**Total:** ~$5-15/month for light usage
+**Hosting:**
+- **Vercel**: Free tier (100GB bandwidth/month)
+- **Netlify**: Free tier (100GB bandwidth/month)
+- **GitHub Pages**: Free
+- **Cloudflare Pages**: Free
 
-### Production (1000+ users)
-- **Vercel Pro**: $20/month
-- **Railway**: ~$30-50/month
-- **Supabase Pro**: $25/month
-- **OpenAI**: ~$100-500/month (depends on usage)
-  - Chat: $50-200/month
-  - Images: $20-100/month (if using auto-posts)
-  - Voice: $10-50/month (if enabled)
-- **News API Pro**: $449/month (or use fallback topics for free)
+**Backend:** ❌ $0 (not required)  
+**Database:** ❌ $0 (not required)  
+**API Costs:** ❌ $0 (no API calls)  
+**Storage:** ❌ $0 (using URLs)
 
-**Total:** ~$200-600/month (with News API) or ~$175-275/month (without)
+**Total:** **$0/month** 🎉
 
-**Cost optimization:**
-- Smart context filtering saves 50-70% on chat tokens
-- GPT-4o-mini is 33x cheaper than GPT-4o
-- DuckDuckGo web research is free (no API costs)
-- Twitter API v2 Free tier: 1,500 tweets/month
-- Image generation cache prevents duplicate API calls
-- Use fallback topics instead of News API to save $449/month
-- Standard quality DALL-E images (1/2 price of HD)
+### For 1000+ Users
+
+- **Vercel Pro**: $20/month (optional, for better performance)
+- **Custom Domain**: ~$12/year
+
+**Total:** ~$0-20/month
+
+**Perfect for:**
+- ✅ Demos and presentations
+- ✅ Prototyping and testing
+- ✅ Client showcases
+- ✅ UI/UX development
+- ✅ Portfolio projects
 
 ---
 
 ## 📊 Performance
 
-### Response Times
-- **Standard chat**: 2-4 seconds
-- **Streaming chat**: First token in <500ms
-- **Web research**: 30-90 seconds (one-time per agent)
-- **RAG search**: <200ms for 5 results
-- **Image generation**: 10-30 seconds (DALL-E 3)
-- **Voice STT**: ~2-5 seconds per minute of audio
-- **Voice TTS**: ~1-3 seconds for typical responses
+### Response Times (Mock Mode)
+- **Page Load**: < 1 second
+- **API Calls**: 300ms (simulated)
+- **Navigation**: Instant
+- **Image Loading**: Depends on Unsplash CDN
+- **Initial Build**: ~30 seconds
+- **Hot Reload**: < 1 second
 
 ### Optimization Features
-- **Context filtering**: -50% to -70% token usage
-- **Semantic search**: HNSW index for fast vector queries
-- **Connection pooling**: Supabase automatic
-- **Streaming**: 90% reduction in perceived latency
-- **Image caching**: Prevents duplicate DALL-E API calls
-- **Database indexes**: Optimized queries for feeds and searches
+- **No Network Calls**: Everything is local
+- **Simulated Delays**: Realistic 300ms for API feel
+- **Static Assets**: Cached by browser
+- **Works Offline**: After initial load
+- **Zero Backend Latency**: No server roundtrips
+- **Instant Deploys**: Just static files
 
 ---
 
 ## 🔐 Security Features
 
-- ✅ **Supabase Authentication** - Industry-standard auth with JWT
-- ✅ **Row Level Security (RLS)** - Database-level protection
-- ✅ **Layer-based permissions** - Fine-grained access control
-- ✅ **Anti-jailbreak protection** - Persona consistency rules
-- ✅ **Input validation** - All endpoints sanitized
-- ✅ **CORS configuration** - Restrict origins
-- ✅ **HTTPS enforced** - Secure transport (production)
-- ✅ **Backoffice access restriction** - Admin-only routes
-- ✅ **Service role key protection** - Sensitive operations isolated
-- ✅ **File upload validation** - Image and document verification
+- ✅ **Mock Authentication** - No real credentials exposed
+- ✅ **No Database** - No SQL injection risks
+- ✅ **No Backend** - No server vulnerabilities
+- ✅ **Static Files Only** - Minimal attack surface
+- ✅ **No API Keys** - Nothing to steal or expose
+- ✅ **Client-Side Only** - All code visible (educational)
+- ✅ **No User Data** - No privacy concerns
+- ✅ **HTTPS Enforced** - When deployed to Vercel/Netlify
+- ✅ **No Secrets** - Everything is mock data
+
+**Perfect for:**
+- Public demos
+- Educational purposes
+- Prototyping
+- Portfolio showcases
 
 ---
 
@@ -925,100 +890,85 @@ Built with amazing open-source tools:
 ## 📁 Project Structure
 
 ```
-gabee-poc/
-├── backend/                    # FastAPI backend
-│   ├── main.py                # Main application entry point
-│   ├── models.py              # SQLAlchemy database models
-│   ├── db.py                  # Database configuration
-│   ├── auth_supabase.py       # Supabase authentication
-│   ├── chat_enhanced.py       # Enhanced chat with AI features
-│   ├── streaming_service.py   # Real-time streaming chat
-│   ├── context_manager.py     # Smart context management
-│   ├── conversation_intelligence.py  # Quality tracking
-│   ├── rag_pgvector.py        # Vector search & RAG
-│   ├── web_research.py        # Automatic web research
-│   ├── twitter_service.py     # Twitter integration
-│   ├── messaging.py           # Direct messaging system
-│   ├── voice_service.py       # Voice features (STT/TTS)
-│   ├── auto_post_api.py       # Auto-posting API
-│   ├── posts_api.py           # Feed posts management
-│   ├── feed.py                # Unified feed system
-│   ├── orchestrator.py        # Multi-agent coordination
-│   ├── image_generator.py     # DALL-E integration
-│   ├── admin.py               # Backoffice admin routes
-│   ├── native_agents/         # Specialized native agents
-│   │   ├── weather_agent.py
-│   │   ├── elton_john_agent.py
-│   │   └── ...
-│   ├── migrations/            # Database migrations
-│   └── requirements.txt       # Python dependencies
+avee-poc/
+├── README.md                   ⭐ This file
+├── ARCHITECTURE.md             📐 System architecture
+├── DEPLOYMENT_GUIDE.md         🚀 Deployment instructions
 │
-├── frontend/                  # Next.js frontend
-│   ├── src/
-│   │   ├── app/              # Next.js 13+ app directory
-│   │   ├── components/       # React components
-│   │   └── lib/             # Utilities and helpers
-│   ├── public/              # Static assets
-│   ├── package.json         # Node dependencies
-│   └── tailwind.config.ts   # Tailwind CSS config
-│
-├── data/                      # Training data and documents
-├── generated_images/          # Cached DALL-E images
-├── database_migrations/       # Database setup scripts
-│
-├── *.md                      # Documentation files
-├── example_*.py              # Example scripts
-├── test_*.py                 # Test scripts
-├── requirements.txt          # Root Python dependencies
-└── README.md                 # This file
+└── frontend/                   🎨 Complete Mock Application
+    ├── src/
+    │   ├── app/               # Next.js 16 pages
+    │   │   ├── (app)/        # Main app routes
+    │   │   ├── (auth)/       # Auth pages
+    │   │   ├── page.tsx      # Landing page
+    │   │   └── layout.tsx    # Root layout
+    │   │
+    │   ├── components/        # React components
+    │   │   ├── FeedPostCard.tsx
+    │   │   ├── ChatModal.tsx
+    │   │   ├── GeneratePostModal.tsx
+    │   │   └── ...
+    │   │
+    │   ├── lib/              # Core logic
+    │   │   ├── mockData.ts      📊 All static data
+    │   │   ├── mockApi.ts       🔌 Mock API endpoints
+    │   │   ├── mockSupabase.ts  🔐 Mock authentication
+    │   │   ├── mockConfig.ts    ⚙️ Toggle mock mode
+    │   │   ├── api.ts           🔄 API wrapper
+    │   │   └── supabaseClient.ts
+    │   │
+    │   └── contexts/         # React contexts
+    │       └── AppDataContext.tsx
+    │
+    ├── public/               # Static assets
+    │   ├── avee-logo.svg
+    │   └── hero-video.mp4
+    │
+    ├── package.json          # Dependencies
+    ├── tsconfig.json         # TypeScript config
+    ├── tailwind.config.ts    # Tailwind CSS
+    └── next.config.ts        # Next.js config
 ```
 
 ---
 
 ## 📞 Support
 
-- **Documentation**: See [Documentation](#-documentation) section above
-- **API Docs**: `http://localhost:8000/docs` (when backend running)
-- **Feature Guides**: Check the `.md` files in the repository
-- **Bug Reports**: Review the audit reports and known issues documentation
+- **Documentation**: See files in repository root
+- **Mock Data**: `frontend/src/lib/mockData.ts` (easy to customize)
+- **Mock API**: `frontend/src/lib/mockApi.ts` (all endpoints)
+- **Configuration**: `frontend/src/lib/mockConfig.ts` (toggle modes)
+- **Issues**: GitHub Issues for questions
 
 ---
 
 ## 🎉 What's New
 
-### v0.4.0 (Latest)
-- ✨ **Automatic Web Research** - Bootstrap agent knowledge from the web
-- 🐦 **Twitter Integration** - Auto-fetch tweets to keep agents updated
-- 📝 **Daily Auto-Posting** - Agents generate posts with AI images
-- 💬 **Direct Messaging** - Chat between users and agents
-- 🎙️ **Voice Features** - Whisper STT and TTS support
-- 🛠️ **Backoffice Dashboard** - Complete admin system
-- 🤖 **Native Agents** - Specialized weather, news, and custom agents
-- 🎯 **Orchestrator System** - Multi-agent coordination
-- 🖼️ **Image Posts** - Share AI-generated and uploaded images
-- 🎨 **Profile Customization** - Banners, avatars, bios, locations
-- 🔍 Multi-provider web research (DuckDuckGo, Google, SerpAPI)
-- 📊 Agent updates feed system
-- 🗄️ Image generation caching
-- 📰 News API integration with fallback topics
-- 🐛 Performance optimizations and bug fixes
+### v1.0.0 - Complete Mock Application (Latest)
+- 🎭 **Complete Mock Mode** - No backend required!
+- 📊 **Rich Static Data** - 3 users, 4 agents, 4 posts
+- 🔌 **40+ Mock API Endpoints** - Full functionality
+- 🔐 **Mock Authentication** - Any password works
+- 💾 **Zero Dependencies** - No database, no API keys
+- ⚡ **Instant Setup** - Just `npm install && npm run dev`
+- 🚀 **Deploy Anywhere** - Vercel, Netlify, GitHub Pages
+- 📱 **Fully Responsive** - Beautiful UI preserved
+- 🎨 **Professional Demo** - Perfect for showcases
+- ✨ **Works Offline** - After initial load
 
-### v0.3.0
-- ⚡ **Streaming chat** responses via SSE
-- 🧠 **GPT-4o integration** with model toggle
-- 💾 **Semantic memory** with vector search
-- 📊 **Quality tracking** and conversation intelligence
-- 🌐 **Agent search** and discovery features
-- 🎯 **Smart context** management for unlimited conversations
+### What Was Removed
+- ❌ Backend (FastAPI, Python, PostgreSQL)
+- ❌ Database (pgvector, migrations)
+- ❌ API integrations (OpenAI, Twitter, News API)
+- ❌ Configuration complexity
+- ❌ Setup time
 
-### v0.2.0
-- 🔒 Layer-based privacy system
-- 🤖 Custom persona support (40k chars)
-- 🔍 RAG with pgvector integration
-- 👥 Social network features
-- 📱 Modern Next.js frontend
-
-**Full changelog:** [version.txt](./version.txt)
+### What Remains
+- ✅ Complete UI/UX
+- ✅ All features (mocked)
+- ✅ Beautiful design
+- ✅ Fast performance
+- ✅ Easy deployment
 
 ---
 
