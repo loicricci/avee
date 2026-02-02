@@ -1,0 +1,119 @@
+/**
+ * Mock Supabase Client
+ * Replaces real Supabase authentication with mock implementation
+ */
+
+import { mockAuth } from "./mockApi";
+
+export const supabase = {
+  auth: {
+    signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
+      const result = await mockAuth.signIn(email, password);
+      return {
+        data: result,
+        error: null,
+      };
+    },
+
+    signUp: async ({ email, password }: { email: string; password: string }) => {
+      const result = await mockAuth.signUp(email, password);
+      return {
+        data: result,
+        error: null,
+      };
+    },
+
+    signOut: async () => {
+      await mockAuth.signOut();
+      return {
+        error: null,
+      };
+    },
+
+    getSession: async () => {
+      return await mockAuth.getSession();
+    },
+
+    getUser: async () => {
+      return await mockAuth.getUser();
+    },
+
+    onAuthStateChange: (callback: any) => {
+      // Immediately call with current session
+      mockAuth.getSession().then((session) => {
+        callback("SIGNED_IN", session.data.session);
+      });
+
+      // Return unsubscribe function
+      return {
+        data: {
+          subscription: {
+            unsubscribe: () => {},
+          },
+        },
+      };
+    },
+
+    resetPasswordForEmail: async (email: string) => {
+      return {
+        data: {},
+        error: null,
+      };
+    },
+
+    updateUser: async (attributes: any) => {
+      return {
+        data: { user: { ...mockAuth.getUser(), ...attributes } },
+        error: null,
+      };
+    },
+  },
+
+  storage: {
+    from: (bucket: string) => ({
+      upload: async (path: string, file: File | Blob, options?: any) => {
+        // Simulate upload
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return {
+          data: {
+            path: path,
+            fullPath: `${bucket}/${path}`,
+          },
+          error: null,
+        };
+      },
+
+      getPublicUrl: (path: string) => {
+        // Return a mock URL (or use a placeholder image)
+        return {
+          data: {
+            publicUrl: `https://images.unsplash.com/photo-${Math.random().toString(36).substring(7)}?w=800`,
+          },
+        };
+      },
+
+      remove: async (paths: string[]) => {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return {
+          data: null,
+          error: null,
+        };
+      },
+
+      list: async (path?: string, options?: any) => {
+        return {
+          data: [],
+          error: null,
+        };
+      },
+    }),
+  },
+};
+
+/**
+ * Get the current user's access token for API requests
+ */
+export async function getAccessToken(): Promise<string> {
+  const session = await mockAuth.getSession();
+  return session.data.session?.access_token || "mock-token";
+}
